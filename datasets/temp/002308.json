@@ -1,0 +1,62 @@
+{
+    "acceleration": "NA",
+    "angularVelocity": "NA",
+    "forwardV": "NA",
+    "objectSize": "NA",
+    "position": "NA",
+    "speed": "NA",
+    "vehicleCount": 3,
+    "vehicleInfo": [
+        {
+            "acceleration": "NA",
+            "adaptedLabel": "NA",
+            "angularVelocity": "NA",
+            "driverAlive": true,
+            "driverExist": true,
+            "forwardV": "NA",
+            "hashcode": 2,
+            "height": 23,
+            "label": false,
+            "objectSize": "NA",
+            "position": "NA",
+            "speed": "NA",
+            "width": 67,
+            "x": 465,
+            "y": 212
+        },
+        {
+            "acceleration": "NA",
+            "adaptedLabel": "NA",
+            "angularVelocity": "NA",
+            "driverAlive": true,
+            "driverExist": true,
+            "forwardV": "NA",
+            "hashcode": 0,
+            "height": 21,
+            "label": true,
+            "objectSize": "NA",
+            "position": "NA",
+            "speed": "NA",
+            "width": 31,
+            "x": 300,
+            "y": 216
+        },
+        {
+            "acceleration": "NA",
+            "adaptedLabel": "NA",
+            "angularVelocity": "NA",
+            "driverAlive": true,
+            "driverExist": true,
+            "forwardV": "NA",
+            "hashcode": 1,
+            "height": 22,
+            "label": false,
+            "objectSize": "NA",
+            "position": "NA",
+            "speed": "NA",
+            "width": 26,
+            "x": 263,
+            "y": 212
+        }
+    ]
+}

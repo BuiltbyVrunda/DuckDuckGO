@@ -1,9 +1,10 @@
 import os, time, json, cv2
 from os.path import basename, join
-import tensorflow as tf
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
 import numpy as np
 from sklearn import metrics
-from scipy.misc import imread, imsave
+from PIL import Image
 from matplotlib import pyplot as plt
 import itertools
 
@@ -90,13 +91,13 @@ for i, (sample, pred) in enumerate(zip(samples, y_pred)):
 
     if json_path != sample['frame_t-0.0s']['json_path']:
         if img != "":
-            imsave(join(dst,"{}.jpg".format(str(img_count))),img)
+            Image.fromarray(img).save(join(dst,"{}.jpg".format(str(img_count))))
             img_count += 1
         json_path = sample['frame_t-0.0s']['json_path']
         img_path = sample['frame_t-0.0s']['img_path']
 
         # Load Image
-        img = imread(img_path)
+        img = np.array(Image.open(img_path))
         # Read Frame Information from Json File
         with open(json_path, 'r') as file:
             FrameInfo = json.load(file)

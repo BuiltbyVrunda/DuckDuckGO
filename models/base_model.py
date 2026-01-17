@@ -1,5 +1,6 @@
 import os
-import tensorflow
+import tensorflow.compat.v1 as tensorflow
+tensorflow.disable_v2_behavior()
 
 
 class BaseModel():

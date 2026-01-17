@@ -1,6 +1,7 @@
 import numpy as np
-import tensorflow as tf
-from scipy.misc import imresize, imread
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
+from PIL import Image
 from os.path import isfile, join, exists, basename, splitext
 from os import listdir
 from random import shuffle
@@ -371,10 +372,10 @@ class Dataset():
 		if exists(splitext(img_path)[0]+".npy"):
 			img = np.load(splitext(img_path)[0]+".npy")
 		else:
-			img = np.array(imread(img_path))
+			img = np.array(Image.open(img_path))
 			if img.shape[0] == 400 and img.shape[1] == 710:
 				img = img[100:360,:,0:3]
-				img = imresize(img,(130,355))
+				img = np.array(Image.fromarray(img).resize((355, 130), Image.BILINEAR))
 			elif img.shape[0] == 130 and img.shape[1] == 355:
 				pass
 			else:

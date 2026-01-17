@@ -8,7 +8,8 @@
 # Weights from Caffe converted using https://github.com/ethereon/caffe-tensorflow      #
 ########################################################################################
 
-import tensorflow as tf
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
 import numpy as np
 
 
@@ -40,15 +41,14 @@ class vgg16:
 		self.fc_layers(keep_prob)
 
 	def xavier_init(self):
-		xavier_init =  tf.contrib.layers.xavier_initializer()
+		xavier_init =  tf.compat.v1.keras.initializers.glorot_uniform()
 		return xavier_init
 
 	def he_init(self):
-		he_init =  tf.contrib.layers.variance_scaling_initializer(
-				factor=2.0,
-				mode='FAN_IN',
-				uniform=False,
-				dtype=tf.float32
+		he_init =  tf.compat.v1.keras.initializers.VarianceScaling(
+				scale=2.0,
+				mode='fan_in',
+				distribution='truncated_normal'
 			)
 		return he_init
 
@@ -60,15 +60,25 @@ class vgg16:
 			conv = tf.nn.conv2d(input, kernel, strides=[1, 1, 1, 1], padding=padding)
 			out = tf.nn.bias_add(conv, biases)
 			if batch_norm:
-				param_init = {					
-					"beta":tf.zeros_initializer(), 
-                  	"gamma":tf.ones_initializer(),
-                  	"moving_mean":tf.zeros_initializer(),
-                  	"moving_variance":tf.ones_initializer()
-                  	}
-				out = tf.contrib.layers.batch_norm(out, is_training=phase, scope=name_scope+'bn', param_initializers=param_init, fused=True)
-			conv = tf.nn.relu(out, name=scope)
-			return conv, kernel, biases
+				with tf.compat.v1.variable_scope(name_scope+'bn'):
+					beta = tf.compat.v1.get_variable('beta', shape=[out.shape[-1]], initializer=tf.zeros_initializer(), trainable=True)
+					gamma = tf.compat.v1.get_variable('gamma', shape=[out.shape[-1]], initializer=tf.ones_initializer(), trainable=True)
+					mean = tf.compat.v1.get_variable('moving_mean', shape=[out.shape[-1]], initializer=tf.zeros_initializer(), trainable=False)
+					var = tf.compat.v1.get_variable('moving_variance', shape=[out.shape[-1]], initializer=tf.ones_initializer(), trainable=False)
+				
+				def train_bn():
+					batch_mean, batch_var = tf.nn.moments(out, axes=[0, 1, 2])
+					train_mean_op = tf.compat.v1.assign(mean, mean * 0.99 + batch_mean * 0.01)
+					train_var_op = tf.compat.v1.assign(var, var * 0.99 + batch_var * 0.01)
+					with tf.control_dependencies([train_mean_op, train_var_op]):
+						return tf.nn.batch_normalization(out, batch_mean, batch_var, beta, gamma, 1e-3)
+				
+				def test_bn():
+					return tf.nn.batch_normalization(out, mean, var, beta, gamma, 1e-3)
+				
+				out = tf.cond(phase, train_bn, test_bn)
+		conv = tf.nn.relu(out, name=scope)
+		return conv, kernel, biases
 
 	def conv_layers(self, features, phase, batch_norm, input_channel=3):
 		self.conv_parameters = []

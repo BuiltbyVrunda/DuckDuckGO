@@ -1,5 +1,5 @@
 import os
-os.system("export DISPLAY=:0.0")
+import sys
 
 #######################################################
 ####       Train with YouTubeCrash dataset       ######
@@ -12,9 +12,11 @@ optimizer = 'adam'
 lr = 0.0001
 decay_lr_per = 3
 
+python_exe = sys.executable
+
 for n_RGBs, n_BBs in [(3,3)]:
 
-	os.system("python train.py " + \
+	os.system(f"{python_exe} train.py " + \
 				"--name youtubeCrash.t-{ttc}s/".format(ttc=ttc) +\
 						"{n_RGBs}rgb{n_BBs}b.{feature_extractor}.{optimizer}.lr{lr}.decay_lr_per{decay_lr_per}.seed{seed} ".format(
 								n_RGBs=n_RGBs, n_BBs=n_BBs, feature_extractor=feature_extractor,

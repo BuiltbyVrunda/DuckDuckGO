@@ -1,5 +1,4 @@
 from PIL import Image
-from scipy.misc import imresize
 import numpy as np
 import json
 import os
@@ -17,10 +16,12 @@ def default_loader(path):
     return Image.open(path).convert('RGB')
 
 def open_and_preprocess_image(image):
-    image = np.array(Image.open(image))
-    image = image[100:360,:,0:3]
-    image = imresize(image,(130,355))
-    return image
+    img = Image.open(image).convert('RGB')
+    img_array = np.array(img)
+    img_array = img_array[100:360,:,0:3]
+    img_pil = Image.fromarray(img_array)
+    img_resized = img_pil.resize((355, 130), Image.BILINEAR)
+    return np.array(img_resized)
 
 def json_reader(root, data):
 	file_no = data[1].split('/')[-1].split('.')[0]
